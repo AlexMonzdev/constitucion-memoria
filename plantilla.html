@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Constitución de memoria</title>
+<meta name="claude:search" content="App para memorizar los artículos 1 a 65 de la Constitución Española rellenando huecos. Cada artículo tiene cinco niveles, del título a escribirlo entero, con corrección, explicación y regla mnemotécnica. Un hemiciclo de 65 escaños rojo y gualda, con un color por capítulo, se llena de oro según el récord. Da puntos por nivel y cada día empieza de cero, en 5 grupos de 13 artículos. Cloze, test de huecos, oposiciones, legislación.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ibarra+Real+Nova:wght@500;700&family=Libre+Franklin:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a0d10);--ink:light-dark(#23080d,#fbeeee);--mut:light-dark(#6d4a50,#cfaeb3);--red:light-dark(#a8112c,#7c0d21);--deep:light-dark(#7d0a1e,#4e0714);--rtx:light-dark(#a8112c,#ff9aa8);--gold:#ffc61a;--tint:light-dark(#fff1c2,#40290c);--pan:light-dark(#faf3f3,#2a161a);--line:light-dark(#e3cfd2,#573239);--gris:light-dark(#707070,#a39a9c);--ok:light-dark(#0b6b3a,#7fdca6);--okb:light-dark(#dcf3e4,#123a25);--bad:light-dark(#b3132f,#ff9aa8);--badb:light-dark(#fde2e5,#4d1520)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1180px;margin:auto;padding-inline:max(4vw,16px)}
+h1,h2,h3,.txt,.num{font-family:"Ibarra Real Nova",Georgia,serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:600 16px/1.2 inherit;font-family:inherit;min-height:44px;padding:9px 18px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--rtx)}button.pri{background:var(--gold);border-color:var(--gold);color:#23080d}button.pri:hover{filter:brightness(1.07)}
+:focus-visible{outline:3px solid var(--rtx);outline-offset:2px}
+.fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+[hidden]{display:none!important}
+/* portada */
+.cab{background:var(--red);color:#fff}.cab :focus-visible{outline-color:#fff}
+.cab .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px 48px;align-items:center;padding-block:30px}
+.cab h1{font-size:clamp(34px,5vw,52px)}.cab .dat{font-size:17px;max-width:42ch;margin-block:14px 20px}.cab button:not(.pri){background:transparent;color:#fff;border-color:#ffffff88}
+#hemi{width:100%;height:auto;display:block}#hemi g[data-n]{cursor:pointer}#hemi text{font:700 10px "Libre Franklin",sans-serif;text-anchor:middle;pointer-events:none}
+#hemi g[data-n]:hover circle{stroke-width:5}
+.bloques{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding-block:20px 6px}.bloques button{padding:10px 12px;text-align:left}.bloques .num{font-size:25px;display:block;margin-bottom:4px}.bloques small{display:block;text-wrap:balance;font-weight:400;font-size:14px;color:var(--mut)}.bloques [aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}.bloques [aria-pressed=true] small{color:#fff}
+.estr{margin-top:14px}.estr section{--aro:light-dark(color-mix(in srgb,var(--c) 68%,#000),var(--c));display:grid;grid-template-columns:290px minmax(0,1fr);gap:4px 20px;align-items:center;padding-block:7px;border-top:1px solid var(--line)}.estr section:first-child{border-top:0}
+.estr h2{font-size:21px}.estr h2 span{display:block;font:400 14px/1.3 "Libre Franklin",system-ui,sans-serif;color:var(--mut)}.estr .n1 h2{padding-left:20px;font-size:18px}.estr .n2 h2{padding-left:44px;font-size:17px}.fuera h2,.estr .fuera h2 span{color:var(--gris)}
+.estr ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:5px}.estr li{width:42px;text-align:center}.estr small{display:block;font-size:13px;font-weight:700;line-height:1.2;color:var(--ok)}
+.estr button{width:42px;height:42px;min-height:0;padding:0;border-radius:50%;font:700 19px/1 "Ibarra Real Nova",Georgia,serif;border:3px solid var(--aro)}.estr button:hover:enabled{background:var(--tint)}
+.estr .ab:enabled{color:#23080d;background:linear-gradient(to top,var(--gold) var(--p),#fff var(--p))}.estr button:disabled{background:#000;color:#fff;cursor:not-allowed}
+.ley{margin-top:14px;font-size:14px;color:var(--mut)}
+.marc{margin-bottom:20px;max-width:420px}.marc b{font-size:44px;margin-right:4px}.barra{height:12px;border-radius:6px;background:var(--deep);overflow:hidden;margin-block:8px}.barra i{display:block;height:100%;background:var(--gold);border-radius:6px;animation:llena .7s both}
+@keyframes llena{from{width:0}}
+.niv small{display:block;font-weight:400;font-size:13px}
+.pie{margin-top:40px;border-top:1px solid var(--line);padding-block:20px 40px;color:var(--mut);font-size:15px}
+label.sw{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--ink)}.sw input{width:22px;height:22px;accent-color:#a8112c;flex:none}
+/* artículo */
+.top{background:var(--red);color:#fff}.top :focus-visible{outline-color:#fff}.top .in{padding-block:14px 0}
+.top .nav{justify-content:space-between}.top .nav button{background:transparent;color:#fff;border-color:#ffffff66;padding-inline:14px}
+.top h1{font-size:clamp(30px,4.6vw,46px);margin-block:14px 4px}
+.niv{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:18px}
+.niv button{border:0;border-radius:10px 10px 0 0;background:var(--deep);color:#fff;padding:8px 4px;font-size:14px;min-height:52px}
+.niv button.h{background:var(--gold);color:#23080d}.niv .lee{background:#0f5f73}.niv button[aria-current]{background:var(--bg);color:var(--ink);box-shadow:inset 0 5px 0 var(--gold)}
+.hoja{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:36px;padding-block:26px 60px;align-items:start}
+.guia{color:var(--mut);margin-bottom:16px}
+.ap{display:grid;grid-template-columns:34px minmax(0,1fr);padding:12px 0;border-top:1px solid var(--line)}.ap:first-child{border-top:0}
+.ap>.n{font:700 22px/1.7 "Ibarra Real Nova",Georgia,serif;color:var(--rtx)}.ap.sn{grid-template-columns:minmax(0,1fr)}
+.txt{font-weight:500;font-size:21px;line-height:1.75;text-wrap:wrap}.ex .txt{line-height:2.1}
+.txt mark{background:var(--tint);color:inherit;font-weight:700;border-radius:4px;padding:1px 3px}
+.tapa .txt mark:not(.v){color:transparent;background:var(--gold);cursor:pointer}
+.txt input{font:700 20px/1.2 "Ibarra Real Nova",Georgia,serif;height:36px;max-width:100%;padding:0 5px;border:0;border-bottom:3px solid var(--gold);border-radius:5px 5px 0 0;background:var(--pan);color:var(--ink);text-align:center;vertical-align:baseline}
+.txt input:focus{outline:0;background:var(--tint);border-color:var(--rtx)}
+textarea{width:100%;font:500 20px/1.6 "Ibarra Real Nova",Georgia,serif;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--pan);color:var(--ink);resize:vertical;min-height:90px}
+textarea:focus{outline:0;border-color:var(--gold)}
+.w{display:inline-block;line-height:1.35;border-radius:4px;padding:0 4px;font-weight:700;animation:cae .34s both;animation-delay:calc(var(--i)*28ms)}
+.w.ok{background:var(--okb);color:var(--ok)}.w.mal{background:var(--badb);color:var(--bad)}.w s{font-weight:500;opacity:.8;margin-right:5px}
+@keyframes cae{from{opacity:0;transform:translateY(-12px) rotate(-4deg)}}
+.bien{color:var(--ok);font-size:14px;font-weight:700}
+.acc{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--line);padding-block:12px;margin-top:14px}
+.res{position:relative;border-radius:14px;padding:20px;margin-bottom:18px;background:var(--badb);overflow:hidden}.res.si{background:var(--okb)}
+.res h2{font-size:30px}.res p{margin-block:6px 14px;max-width:54ch}
+.sello{position:absolute;right:20px;top:14px;width:104px;height:104px;border-radius:50%;border:5px double var(--rtx);color:var(--rtx);display:grid;place-content:center;text-align:center;font:700 17px/1.05 "Ibarra Real Nova",Georgia,serif;transform:rotate(-14deg);animation:sello .5s .35s cubic-bezier(.2,1.5,.4,1) both}
+.res.si{padding-right:140px}
+@keyframes sello{from{opacity:0;transform:scale(2.6) rotate(20deg)}}
+aside{display:grid;gap:22px}aside h3{font-size:22px;margin-bottom:8px}
+.regla{background:var(--tint);border-radius:14px;padding:18px}
+.regla summary{font:700 22px/1.3 "Ibarra Real Nova",Georgia,serif;cursor:pointer;min-height:30px}.regla p{margin-top:8px}
+.fich{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding:0;list-style:none}
+.fich li{background:var(--bg);border-radius:8px;padding:5px 10px;font-size:15px;animation:cae .4s both;animation-delay:calc(var(--i)*110ms)}.fich b{color:var(--rtx);font-size:17px}
+.ojo{padding-left:18px;margin:0}.ojo li{margin-bottom:8px}
+@media(max-width:700px){.bloques{gap:5px}.bloques button{padding:8px 2px;text-align:center}.bloques .num{font-size:17px;margin:0}.bloques small{display:none}.estr section{grid-template-columns:minmax(0,1fr)}.estr h2 span{display:inline}.estr .n1 h2,.estr .n2 h2{padding-left:0}.estr .n1{padding-left:12px}.estr .n2{padding-left:24px}}
+@media(max-width:900px){.hoja{grid-template-columns:minmax(0,1fr);gap:26px}}
+@media(max-width:760px){.cab .in{grid-template-columns:minmax(0,1fr);padding-block:22px}.niv{grid-template-columns:repeat(3,minmax(0,1fr))}.niv button{border-radius:8px;min-height:44px}.top .in{padding-bottom:12px}.res.si{padding-right:20px}.sello{position:static;margin-bottom:10px}.txt{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<main id="app"></main>
+<script>
+{
+const ARTS=/*ARTS*/[];
+const GRUPOS=/*GRUPOS*/[];
+const NIV=['Leer','Título','Palabras clave','Más huecos','Casi todo','Entero'];
+const GUIA=['','Escribe el título del artículo.','Rellena las palabras que más caen en el examen.','Las palabras clave y otras que cambian en cada intento.','Solo quedan las palabras cortas. Todo lo demás lo pones tú.','Escribe cada apartado entero, de memoria.'];
+const STOP=new Set('a al ante bajo con de del desde el en entre e la las lo los no ni o u para por que se sin sino sobre su sus un una y es son como'.split(' '));
+const PAL=/[\p{L}\p{N}]+/gu;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const art=n=>ARTS[n-1],app=$('#app');
+const hoy=()=>{const d=new Date;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- progreso: navegador + base de datos privada ---------- */
+const KEY='ce65';let S={arts:{},meta:{orto:false,dias:[],t:0}};
+try{const g=JSON.parse(localStorage.getItem(KEY));if(g?.arts)S={arts:g.arts,meta:{...S.meta,...g.meta}}}catch{}
+let guardado='local',col=null,listo=false;const cola=new Set;let enviando=false;
+const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const dato=k=>k==='meta'?S.meta:S.arts[k];
+async function envia(){
+  if(!listo||enviando)return;enviando=true;
+  while(cola.size){const k=[...cola][0];cola.delete(k);
+    try{await col.doc(k).set(JSON.parse(JSON.stringify(dato(k))));guardado='nube'}
+    catch{cola.add(k);guardado='error';setTimeout(envia,15000);break}}
+  enviando=false;pintaGuardado();
+}
+function guarda(k){dato(k).t=Date.now();local();cola.add(k);envia()}
+const st=n=>S.arts['a'+n];
+const abre=n=>{if(!st(n)?.ab){const r=st(n)?.r;S.arts['a'+n]={ab:hoy(),lvl:0,ult:'',f:{},...(r?{r}:{})};guarda('a'+n)}return st(n)};
+/* 5 grupos iguales de 13: la portada enseña los 65 y solo se pueden abrir los del grupo activo (meta.grupo) */
+const BLOQ=[0,1,2,3,4].map(k=>[k*13+1,k*13+13]);
+const bloqueDe=n=>BLOQ.findIndex(b=>n<=b[1]),activo=()=>S.meta.grupo||0;
+const abiertosDe=k=>ARTS.slice(BLOQ[k][0]-1,BLOQ[k][1]).filter(a=>st(a.n)?.ab).map(a=>a.n),abiertos=()=>abiertosDe(activo());
+const ponBloque=k=>{if(k!==activo()){S.meta.grupo=k;guarda('meta')}};
+/* puntos: d[fecha]={p:{nivel:puntos},i:{nivel:intentos fallidos}}. Cada día se empieza de cero; lvl guarda el récord */
+const PTS=(l,fallos)=>(l===5?[10,6,2]:[5,3,1])[Math.min(fallos||0,2)];
+const NADA={p:{},i:{}},delDia=(n,f=hoy())=>st(n)?.d?.[f]||NADA;
+const suma=x=>Object.values(x.p).reduce((a,b)=>a+b,0);
+const tope=x=>Math.max(0,...Object.keys(x.p).map(Number));
+const fechaAntes=n=>Object.keys(st(n)?.d||{}).filter(f=>f<hoy()&&suma(st(n).d[f])).sort().pop();
+const totalDe=f=>abiertos().reduce((a,n)=>a+suma(delDia(n,f)),0);
+const plur=x=>x+(x===1?' punto':' puntos');
+function cuando(f){const [y,m,d]=f.split('-').map(Number),a=new Date;a.setDate(a.getDate()-1);return a.getFullYear()===y&&a.getMonth()+1===m&&a.getDate()===d?'ayer':`el ${d}/${m}`}
+const mayus=t=>t[0].toUpperCase()+t.slice(1);
+/* marca que hay que igualar: el último día con puntos o, si aún no hay, el récord guardado */
+function marca(n){const f=fechaAntes(n);if(f){const x=delDia(n,f);return `${mayus(cuando(f))} ${plur(suma(x))}, hasta «${NIV[tope(x)]}»`}const l=st(n)?.lvl;return l?`Tu récord: «${NIV[l]}»`:''}
+const completo=n=>[1,2,3,4].every(l=>delDia(n).p[l]);
+const pendientes=()=>abiertos().filter(n=>!completo(n));
+const siguienteNuevo=()=>ARTS.slice(BLOQ[activo()][0]-1,BLOQ[activo()][1]).find(a=>!st(a.n)?.ab)?.n;
+const nivelDe=n=>[1,2,3,4].find(l=>!delDia(n).p[l])||5;
+function racha(){const d=new Set(S.meta.dias);let c=0,x=new Date;const f=()=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+  if(!d.has(f()))x.setDate(x.getDate()-1);while(d.has(f())){c++;x.setDate(x.getDate()-1)}return c}
+function pintaGuardado(){const e=$('#guardado');if(e)e.textContent=guardado==='nube'?'Tu progreso se guarda en tu cuenta: puedes seguir en otro dispositivo.':guardado==='error'?'No se ha podido guardar en tu cuenta. Se reintenta solo y mientras queda en este navegador.':'Tu progreso está guardado en este navegador.'}
+/* une dos copias del mismo artículo sin perder niveles; r = momento del último reinicio */
+function une(x,y){const rx=x.r||0,ry=y.r||0;if(rx!==ry)return rx>ry?x:y;
+  const f={...x.f};for(const k in y.f||{})f[k]=Math.max(f[k]||0,y.f[k]);
+  const z={ab:[x.ab,y.ab].filter(Boolean).sort()[0]||'',lvl:Math.max(x.lvl||0,y.lvl||0),ult:(x.ult||'')>(y.ult||'')?x.ult:y.ult||'',f,t:Math.max(x.t||0,y.t||0)};if(rx)z.r=rx;
+  const d={};for(const g of new Set([...Object.keys(x.d||{}),...Object.keys(y.d||{})])){d[g]={p:{},i:{}};for(const c of['p','i'])for(const o of[x,y])for(const [k,v] of Object.entries(o.d?.[g]?.[c]||{}))d[g][c][k]=Math.max(d[g][c][k]||0,v)}
+  if(Object.keys(d).length)z.d=d;return z}
+const huella=a=>JSON.stringify([a.ab,a.lvl,a.ult,a.r||0,Object.entries(a.f||{}).sort(),Object.entries(a.d||{}).sort().map(([k,v])=>[k,Object.entries(v.p||{}).sort(),Object.entries(v.i||{}).sort()])]);
+(async()=>{try{
+  const [db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);const id=await user?.id?.();if(!db||!id)return;
+  col=db.collection('data/users/'+id);
+  col.onSnapshot(s=>{let c=false;const vistos=new Set;
+    s.docs.forEach(d=>{const v=JSON.parse(JSON.stringify(d.data()));vistos.add(d.id);
+      if(d.id!=='meta'&&!/^a([1-9]|[1-5]\d|6[0-5])$/.test(d.id))return;
+      const mio=dato(d.id);if(d.id!=='meta'&&mio){const z=une(mio,v);if(huella(z)!==huella(mio)){S.arts[d.id]=z;c=true}if(huella(z)!==huella(v))cola.add(d.id);return}
+      if(d.id!=='meta'){S.arts[d.id]=v;c=true;return}
+      const dias=[...new Set([...(mio.dias||[]),...(v.dias||[])])].sort(),z=(v.t||0)>(mio.t||0)?{...mio,...v,dias}:{...v,...mio,dias},h=o=>JSON.stringify([o.dias,o.orto,o.grupo]);
+      if(h(z)!==h(mio)){S.meta=z;c=true}if(h(z)!==h(v)&&z.t)cola.add('meta')});
+    if(s.metadata?.fromCache)return;
+    if(!listo){var primera=true;for(const k of [...Object.keys(S.arts),'meta'])if(!vistos.has(k)&&dato(k).t)cola.add(k);listo=true;guardado='nube'}
+    if(c){local();if(!ruta())lista();else if(primera&&ex?.auto&&ex.l!==nivelDe(ex.n))ir(ex.n)}
+    pintaGuardado();envia();
+  },()=>{guardado='error';pintaGuardado()});
+}catch{}})();
+
+/* ---------- comparación de palabras ---------- */
+const VIEJA=new Set(['sólo','éste','ésta','éstos','éstas','aquél','aquélla','aquéllos','aquéllas']);
+const sin=s=>s.normalize('NFD').replace(/[\u0300-\u0302\u0304-\u036f]/g,'').normalize('NFC');
+const min=s=>s.normalize('NFC').toLowerCase().trim();
+/* sin exigir ortografía: no cuentan tildes, h, b/v, g/j, ll/y, c/z/s ni qu/k. Singular y plural sí cuentan */
+const suena=s=>sin(s).replace(/ü/g,'u').replace(/ch/g,'#').replace(/h/g,'').replace(/v/g,'b').replace(/ll/g,'y').replace(/qu(?=[ei])/g,'k').replace(/c(?=[ei])|z/g,'s').replace(/c/g,'k').replace(/g(?=[ei])/g,'j').replace(/gu(?=[ei])/g,'g').replace(/(.)\1/g,'$1');
+/* 0 = bien, 1 = solo falla la tilde, 2 = mal */
+function cmp(ok,u){ok=min(ok);u=min(u);if(ok===u)return 0;if(!S.meta.orto)return u&&suena(ok)===suena(u)?0:2;if(sin(ok)!==sin(u))return 2;return VIEJA.has(ok)?0:1}
+const palabras=t=>[...t.matchAll(PAL)].map(m=>({w:m[0],i:m.index,f:m.index+m[0].length}));
+
+/* ---------- portada ---------- */
+function hemiciclo(){
+  const s=[];[9,11,13,15,17].forEach((c,r)=>{const R=78+r*27;for(let i=0;i<c;i++){const a=Math.PI*(1-i/(c-1));s.push({a,r,x:205+R*Math.cos(a),y:202-R*Math.sin(a)})}});
+  s.sort((p,q)=>q.a-p.a||q.r-p.r);
+  const ab=ARTS.filter(a=>st(a.n)?.ab).length;
+  return `<svg id="hemi" viewBox="0 0 410 222" role="img" aria-label="Hemiciclo de 65 escaños, uno por artículo: ${ab} abiertos"><defs>${[0,1,2,3,4,5].map(l=>`<linearGradient id="g${l}" x1="0" y1="1" x2="0" y2="0"><stop offset="${l*20}%" stop-color="#ffc61a"/><stop offset="${l*20}%" stop-color="#fff"/></linearGradient>`).join('')}</defs>`+
+  s.map((p,i)=>{const e=st(i+1),o=e?.ab;return `<g ${bloqueDe(i+1)===activo()?`data-n="${i+1}"`:''}><title>Artículo ${i+1}</title><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="11" stroke="${colDe(i+1)}" stroke-width="3" fill="${o?`url(#g${e.lvl})`:'var(--deep)'}"/><text x="${p.x.toFixed(1)}" y="${(p.y+3.6).toFixed(1)}" fill="${o?'#23080d':'#ffc9d0'}">${i+1}</text></g>`}).join('')+
+  `<text x="205" y="186" style="font:700 46px 'Ibarra Real Nova',Georgia,serif" fill="#fff">${ab}</text><text x="205" y="205" style="font-size:13px;font-weight:600" fill="#fff">de 65 abiertos</text></svg>`;
+}
+/* nombre, descripción y nivel de sangrado de cada fila de GRUPOS */
+const EST=[['Título Preliminar','',0],['Título I','Derechos y deberes fundamentales',0],['Capítulo 1.º','Españoles y extranjeros',1],['Capítulo 2.º','Derechos y libertades',1],['Sección 1.ª','Derechos fundamentales y libertades públicas',2],['Sección 2.ª','Derechos y deberes de los ciudadanos',2],['Capítulo 3.º','Principios rectores',1],['Capítulo 4.º','Garantías',1],['Capítulo 5.º','Suspensión',1],['Título II','La Corona',0]];
+const COL=['#ffe14a','#ffd0a6','#7fd0ff','#ff9ad5','#86f0a8','#c7a8ff','#ffa04d','#4fe3da','#d8f56a','#8fb0ff'],colDe=n=>COL[GRUPOS.findIndex(g=>n<=g[1])];
+function marcador(){
+  const h=totalDe(hoy()),f=[...new Set(abiertos().flatMap(n=>Object.keys(st(n).d||{})))].filter(x=>x<hoy()&&totalDe(x)).sort().pop(),a=f?totalDe(f):0;
+  const t=!f&&!h?'Cada nivel superado a la primera vale 5 puntos.':!f?'Mañana tendrás que igualar estos puntos.':h>a?`Has superado tu marca: ${cuando(f)} hiciste ${a}.`:h===a?`Has igualado tu marca: ${cuando(f)} hiciste ${a}.`:`${mayus(cuando(f))} hiciste ${a}. Te faltan ${a-h} para igualarlo.`;
+  return `<div class="marc"><p><b class="num">${h}</b> ${h===1?'punto':'puntos'} hoy</p>${f?`<div class="barra"><i style="width:${Math.min(100,h/a*100)}%"></i></div>`:''}<p>${t}</p></div>`}
+function lista(){
+  const K=activo(),[B0,B1]=BLOQ[K],ab=abiertos(),pe=pendientes(),nu=siguienteNuevo();
+  const frase=!ab.length?`Vas a empezar los artículos ${B0} a ${B1}. Abre los que quieras cada día.`:pe.length?`Artículos ${B0} a ${B1}: te ${pe.length===1?'falta':'faltan'} ${pe.length} por completar hoy.`:nu?`Artículos ${B0} a ${B1}: por hoy ya has completado los que tienes abiertos.`:`Artículos ${B0} a ${B1}: completados todos por hoy.`;
+  app.innerHTML=`<header class="cab"><div class="in"><div><h1>Constitución de memoria</h1><p class="dat">${frase}</p>${ab.length?marcador():''}<div class="fila">
+   ${pe.length?`<button class="pri" id="b-vuelta">${totalDe(hoy())?'Seguir':'Empezar'} por el artículo ${pe[0]}</button>`:''}
+   ${nu?`<button class="${pe.length?'':'pri'}" id="b-nuevo">Abrir el artículo ${nu}</button>`:''}${!pe.length&&!nu&&K<4?`<button class="pri" id="b-bloque">Pasar a los artículos ${BLOQ[K+1][0]} a ${BLOQ[K+1][1]}</button>`:''}</div></div>${hemiciclo()}</div></header>
+  <div class="in"><div class="bloques" role="group" aria-label="Elige qué artículos practicar">${BLOQ.map(([x,y],k)=>`<button data-b="${k}" aria-pressed="${k===K}"><span class="num">${x} a ${y}</span><small>${abiertosDe(k).length} de 13 abiertos</small></button>`).join('')}</div>
+  <div class="estr">${GRUPOS.map(([a,b],i)=>{const [t,d,v]=EST[i];
+    return `<section class="n${v}${b<B0||a>B1?' fuera':''}" style="--c:${COL[i]}"><h2>${t} <span>${d}</span></h2><ul>${ARTS.slice(a-1,b).map(({n})=>{const e=st(n),o=e?.ab,f=n<B0||n>B1,h=f?0:suma(delDia(n));
+      return `<li><button data-n="${n}" class="num ${o?'ab':''}" ${f?'disabled':''} style="--p:${(e?.lvl||0)*20}%" aria-label="Artículo ${n}${f?', bloqueado':o?`, ${plur(h)} hoy`:', sin abrir'}">${n}</button>${h?`<small>${h}</small>`:''}</li>`}).join('')}</ul></section>`}).join('')}</div>
+  <p class="ley">Debajo de cada bolita, tus puntos de hoy. El oro marca hasta dónde has llegado. En negro, los bloqueados.</p>
+  <footer class="pie"><label class="sw"><input type="checkbox" id="orto" ${S.meta.orto?'checked':''}> Exigir ortografía</label><p id="guardado"></p><p>Texto literal del BOE consolidado, con las reformas de 1992 y 2024. Los títulos de los artículos son los de tus apuntes: la Constitución no los lleva.</p></footer></div>`;
+  $$('[data-n]').forEach(b=>b.onclick=()=>ir(+b.dataset.n));
+  const cambia=k=>{ponBloque(k);lista()};
+  $$('[data-b]').forEach(b=>b.onclick=()=>{const k=+b.dataset.b;cambia(k);$(`[data-b="${k}"]`).focus({preventScroll:true})});
+  if($('#b-bloque'))$('#b-bloque').onclick=()=>{cambia(K+1);scrollTo(0,0)};
+  if($('#b-vuelta'))$('#b-vuelta').onclick=()=>ir(pe[0]);if($('#b-nuevo'))$('#b-nuevo').onclick=()=>ir(nu);
+  $('#orto').onchange=e=>{S.meta.orto=e.target.checked;guarda('meta')};pintaGuardado();
+}
+
+/* ---------- artículo ---------- */
+let ex=null;
+const DK='ce65-borrador',borra=()=>{try{localStorage.removeItem(DK)}catch{}},apunta=()=>{try{localStorage.setItem(DK,JSON.stringify(ex))}catch{}};
+const partes=(n,l)=>l===1?[['',art(n).t,[]]]:art(n).p;
+function huecos(n,l,i){const [,t,k]=partes(n,l)[i],w=palabras(t),c=w.map((x,j)=>j).filter(j=>!STOP.has(min(w[j].w))&&(w[j].w.length>1||l===1));
+  if(l===1||l===4)return c;if(l===2)return k;
+  const r=c.filter(j=>!k.includes(j));for(let q=r.length-1;q>0;q--){const z=Math.floor(Math.random()*(q+1));[r[q],r[z]]=[r[z],r[q]]}
+  return [...k,...r.slice(0,Math.ceil(r.length*.45))].sort((a,b)=>a-b)}
+function nuevoEx(n,l){return{n,l,dia:hoy(),fase:'escribe',ps:partes(n,l).map((_,i)=>{const h=l===5?null:huecos(n,l,i);return{h,v:h?{}:'',ok:!!h&&!h.length,pista:false}})}}
+function ir(n,l){
+  ponBloque(bloqueDe(n));abre(n);l??=nivelDe(n);ex=null;
+  if(l){try{const b=JSON.parse(localStorage.getItem(DK));if(b?.n===n&&b.l===l&&b.dia===hoy()&&b.fase==='escribe'&&b.ps.length===partes(n,l).length)ex=b}catch{}ex??=nuevoEx(n,l)}
+  else ex={n,l:0};
+  if(location.hash!=='#art-'+n)history.pushState(null,'','#art-'+n);
+  pinta();scrollTo(0,0);
+}
+const ruta=()=>{const m=location.hash.match(/^#art-(\d+)$/);return m&&m[1]>0&&m[1]<66?+m[1]:0};
+function volver(){ex=null;history.pushState(null,'','#inicio');lista();scrollTo(0,0)}
+const grupo=n=>GRUPOS.find(g=>n>=g[0]&&n<=g[1]);
+const numera=(p,h,extra='')=>`<div class="ap${p[0]?'':' sn'}">${p[0]?`<span class="n">${p[0]}</span>`:''}<div>${h}${extra}</div></div>`;
+function lado(a,todo){
+  const f=Object.entries(st(a.n).f||{}).sort((x,y)=>y[1]-x[1]).slice(0,10);
+  return `<aside><details class="regla" ${todo?"open":""}><summary>Regla para recordarlo</summary><p>${esc(a.r)}</p>${a.f.length?`<ul class="fich">${a.f.map((x,i)=>{const m=x.match(/^[\p{Lu}\d]+/u);const b=m?m[0]:'';return `<li style="--i:${i}"><b>${esc(b)}</b>${esc(x.slice(b.length))}</li>`}).join('')}</ul>`:''}</details>
+  ${todo?`<section><h3>Qué dice, en claro</h3><p>${esc(a.e)}</p></section>${a.w.length?`<section><h3>Ojo en el examen</h3><ul class="ojo">${a.w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`:''}`:''}
+  ${f.length?`<details class="regla"><summary>Se te resisten</summary><p>${f.map(([w,c])=>`${esc(w)} (${c})`).join(', ')}</p></details>`:''}</aside>`}
+function pinta(){
+  const {n,l}=ex,a=art(n),g=grupo(n),D=delDia(n),A=fechaAntes(n),Y=A?delDia(n,A):NADA;
+  const oculto=l===1&&ex.fase==='escribe';
+  app.innerHTML=`<header class="top"><div class="in"><div class="fila nav"><button id="b-lista">Todos los artículos</button><div class="fila">${n>1?`<button id="b-ant" aria-label="Artículo anterior">${n-1}</button>`:''}${n<65?`<button id="b-sig" aria-label="Artículo siguiente">${n+1}</button>`:''}</div></div>
+  <h1>Artículo ${n}${l?'':'. '+esc(a.t)}</h1><p>${g[2]}${g[3]?'. '+g[3]:''}</p><p><b>Hoy ${plur(suma(D))}.</b> ${marca(n)?marca(n)+'.':''}</p>
+  <div class="niv" role="group" aria-label="Niveles">${[1,2,3,4,5,0].map(i=>`<button data-l="${i}" class="${!i?'lee':D.p[i]?'h':''}" ${i===l?'aria-current="step"':''}>${NIV[i]}${!i?'':D.p[i]?`<small>${plur(D.p[i])}</small>`:Y.p[i]?`<small>${cuando(A)} ${Y.p[i]}</small>`:''}</button>`).join('')}</div></div></header>
+  <div class="in hoja"><div id="cuerpo"></div>${oculto?'':lado(a,!l||ex.fase==='visto')}</div>`;
+  $('#b-lista').onclick=volver;if($('#b-ant'))$('#b-ant').onclick=()=>ver(n-1);if($('#b-sig'))$('#b-sig').onclick=()=>ver(n+1);
+  $$('[data-l]').forEach(b=>b.onclick=()=>ir(n,+b.dataset.l));
+  !l?leer():ex.fase==='visto'?resultado():escribir();
+}
+const ver=n=>ir(n);
+function leer(){
+  const {n}=ex,a=art(n),c=$('#cuerpo');
+  c.innerHTML=`<div id="lee">${a.p.map(p=>{let o='',u=0;palabras(p[1]).forEach((w,j)=>{if(p[2].includes(j)){o+=esc(p[1].slice(u,w.i))+`<mark>${esc(w.w)}</mark>`;u=w.f}});return numera(p,`<p class="txt">${o+esc(p[1].slice(u))}</p>`)}).join('')}</div>
+  <div class="acc fila"><button class="pri" id="b-emp">${nivelDe(n)>1?'Practicar: '+NIV[nivelDe(n)].toLowerCase():'Empezar por el título'}</button><button id="b-tapa" aria-pressed="false">Tapar palabras clave</button><button id="b-rein">Reiniciar artículo</button></div>`;
+  $('#b-emp').onclick=()=>ir(n,nivelDe(n));
+  $('#b-tapa').onclick=e=>{const t=$('#lee').classList.toggle('tapa');$$('mark').forEach(m=>m.classList.remove('v'));e.target.textContent=t?'Destapar todo':'Tapar palabras clave';e.target.setAttribute('aria-pressed',t)};
+  $('#lee').onclick=e=>{if(e.target.matches('mark'))e.target.classList.toggle('v')};
+  $('#b-rein').onclick=e=>{const b=e.target;if(b.dataset.s){S.arts['a'+n]={ab:'',lvl:0,ult:'',f:{},r:Date.now()};guarda('a'+n);borra();volver()}else{b.dataset.s=1;b.textContent='¿Seguro? Pierdes récord y puntos';setTimeout(()=>{if(b.isConnected){delete b.dataset.s;b.textContent='Reiniciar artículo'}},4000)}};
+}
+function escribir(){
+  const {n,l,ps}=ex,c=$('#cuerpo'),P=partes(n,l);
+  c.innerHTML=`<p class="guia">${GUIA[l]}</p><form id="f" class="ex" autocomplete="off">${P.map((p,i)=>{const q=ps[i];
+    if(q.ok)return numera(p,`<p class="txt">${esc(p[1])}</p>`,q.h&&!q.h.length?'':'<span class="bien">Superado</span>');
+    if(l===5)return numera(p,`<textarea id="t${i}" data-i="${i}" rows="${Math.max(2,Math.ceil(p[1].length/62))}" aria-label="${p[0]?'Apartado '+p[0]:'Texto del artículo'}" autocapitalize="off" autocorrect="off" spellcheck="false">${esc(q.v)}</textarea>`);
+    let o='',u=0;palabras(p[1]).forEach((w,j)=>{if(q.h.includes(j)){o+=esc(p[1].slice(u,w.i))+`<input id="h${i}-${j}" data-i="${i}" data-j="${j}" data-w="${l===4?6:w.w.length}" value="${esc(q.v[j]||'')}" aria-label="Hueco" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">`;u=w.f}});
+    return numera(p,`<p class="txt">${o+esc(p[1].slice(u))}</p>`)}).join('')}
+    <div class="acc fila"><button class="pri" type="submit">Comprobar</button><button type="button" id="b-pista">Pista</button><span class="guia" id="cuenta" style="margin:0" aria-live="polite"></span><label class="sw"><input type="checkbox" id="orto" ${S.meta.orto?'checked':''}> Exigir ortografía</label></div></form>`;
+  $('#orto').onchange=e=>{S.meta.orto=e.target.checked;guarda('meta')};
+  const cs=$$('#f [data-i]'),ancho=e=>e.style.width=Math.max(+e.dataset.w,e.value.length,2)*.62+1.1+'em';
+  const cuenta=t=>$('#cuenta').textContent=t||(l===5?'':`${cs.filter(e=>e.value).length} de ${cs.length}`);
+  let ultimo=cs[0];const salta=(e,d)=>{const x=cs[cs.indexOf(e)+d];if(x){x.focus();if(d<0)x.setSelectionRange(x.value.length,x.value.length)}return x};
+  cs.forEach(e=>{if(l<5)ancho(e);e.onfocus=()=>ultimo=e;
+    e.oninput=()=>{ex.auto=false;const q=ps[e.dataset.i];if(l<5){const sp=/\s/.test(e.value);if(sp)e.value=e.value.replace(/\s+/g,'');q.v[e.dataset.j]=e.value;ancho(e);if(sp&&e.value)salta(e,1)}else q.v=e.value;apunta();cuenta()};
+    if(l<5)e.onkeydown=k=>{if(k.key==='Enter'){k.preventDefault();if(!salta(e,1))$('#f').requestSubmit()}else if(k.key==='Backspace'&&!e.value){if(salta(e,-1))k.preventDefault()}}});
+  $('#b-pista').onclick=()=>{const e=ultimo,i=+e.dataset.i,q=ps[i],w=palabras(P[i][1]);q.pista=true;
+    if(l<5){const t=w[+e.dataset.j].w;let k=0;while(k<e.value.length&&k<t.length&&cmp(t.slice(0,k+1),e.value.slice(0,k+1))===0)k++;e.value=t.slice(0,Math.min(k+1,t.length));q.v[e.dataset.j]=e.value;ancho(e)}
+    else{const u=palabras(e.value);let k=0;while(k<u.length&&k<w.length&&cmp(w[k].w,u[k].w)===0)k++;if(k<w.length)e.value=(k?e.value.slice(0,u[k-1].f)+' ':'')+w[k].w+' ';q.v=e.value}
+    apunta();e.focus();cuenta('Con pista este apartado no puntúa: tendrás que repetirlo.')};
+  $('#f').onsubmit=e=>{e.preventDefault();corrige()};
+  cuenta();if(matchMedia('(pointer:fine)').matches)(cs.find(e=>!e.value)||cs[0])?.focus({preventScroll:true});
+}
+/* alinea lo escrito con el texto (subsecuencia común más larga) */
+function alinea(E,U){const m=E.length,k=U.length,T=Array.from({length:m+1},()=>new Uint16Array(k+1));
+  const ig=(i,j)=>cmp(E[i].w,U[j].w)<2;
+  for(let i=m-1;i>=0;i--)for(let j=k-1;j>=0;j--)T[i][j]=ig(i,j)?T[i+1][j+1]+1:Math.max(T[i+1][j],T[i][j+1]);
+  const r=[];let i=0,j=0,x=[];
+  while(i<m){if(j<k&&ig(i,j)&&T[i][j]===T[i+1][j+1]+1){r.push({s:cmp(E[i].w,U[j].w),u:U[j].w,x});x=[];i++;j++}
+    else if(j<k&&T[i][j+1]>=T[i+1][j]){x.push(U[j].w);j++}else{r.push({s:2,u:'',x});x=[];i++}}
+  while(j<k)x.push(U[j++].w);r.sobra=x;return r}
+function corrige(){
+  const {n,l,ps}=ex,P=partes(n,l),e=st(n);let bien=0,total=0;e.f??={};
+  ps.forEach((q,i)=>{q.r=null;if(q.ok)return;const w=palabras(P[i][1]);let r;
+    if(l<5)r=q.h.map(j=>({j,s:cmp(w[j].w,q.v[j]||''),u:q.v[j]||'',x:[]}));
+    else{r=alinea(w,palabras(q.v));r.forEach((z,j)=>z.j=j)}
+    const so=r.sobra||[],ex2=so.length+r.reduce((s,z)=>s+z.x.length,0);
+    total+=r.length;r.forEach(z=>{if(!z.s)bien++;else{const k=min(w[z.j].w);if(!STOP.has(k))e.f[k]=(e.f[k]||0)+1}});
+    q.r=[...r];q.so=so;q.ok=!ex2&&r.every(z=>!z.s)&&!q.pista;q.rec=true});
+  const f=Object.entries(e.f).sort((a,b)=>b[1]-a[1]).slice(0,30);e.f=Object.fromEntries(f);
+  ex.fase='visto';ex.bien=bien;ex.total=total;ex.pasa=ps.every(q=>q.ok);borra();
+  const H=hoy();e.d??={};const D=e.d[H]??={p:{},i:{}};ex.ya=!!D.p[l];
+  if(ex.pasa){if(!ex.ya)D.p[l]=PTS(l,D.i[l]);ex.gana=D.p[l]}else if(!ex.ya)D.i[l]=(D.i[l]||0)+1;
+  for(const k of Object.keys(e.d).sort().slice(0,-60))delete e.d[k];
+  if(ex.pasa){e.lvl=Math.max(e.lvl,l);e.ult=hoy();if(!S.meta.dias.includes(hoy())){S.meta.dias=[...S.meta.dias,hoy()].slice(-500);guarda('meta')}}
+  guarda('a'+n);pinta();scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+}
+function resultado(){
+  const {n,l,ps,pasa,bien,total}=ex,P=partes(n,l),malos=ps.filter(q=>!q.ok).length,pe=pendientes().filter(x=>x!==n),sig=pe.find(x=>x>n)??pe[0],nu=siguienteNuevo(),D=delDia(n);
+  let k=0;
+  const pinta1=(p,q)=>{let o='',u=0;const w=palabras(p[1]);(q.r||[]).forEach(z=>{const a=w[z.j],i=Math.min(k++,70);
+      const x=(z.x||[]).length?`<span class="w mal" style="--i:${i}"><s style="margin:0">${esc(z.x.join(' '))}</s></span> `:'';
+      const t=esc(a.w);o+=esc(p[1].slice(u,a.i))+x+(z.s===0?(l===5?t:`<span class="w ok" style="--i:${i}">${t}</span>`):`<span class="w mal" style="--i:${i}">${z.u?`<s>${esc(z.u)}</s>`:''}${t}</span>`);u=a.f});
+    return `<p class="txt">${o+esc(p[1].slice(u))}${(q.so||[]).length&&q.r?` <span class="w mal" style="--i:${Math.min(k,70)}"><s style="margin:0">${esc(q.so.join(' '))}</s></span>`:''}</p>`};
+  const falta=ps.some(q=>!q.ok&&q.pista&&q.r?.every(z=>!z.s)&&!q.so.length);
+  $('#cuerpo').innerHTML=`<section class="res ${pasa?'si':''}" role="status"><div>${pasa?`<div class="sello">${ex.ya?'Nivel<br>repasado':`<b style="font-size:36px">+${ex.gana}</b>${ex.gana===1?'punto':'puntos'}`}</div>`:''}
+  <h2>${pasa?(l===5?'Te lo sabes entero':'Sin un solo error'):`${bien} de ${total} palabras`}</h2>
+  <p>${pasa?(l===5?`Has escrito el artículo ${n} de memoria.`:`Nivel «${NIV[l]}» del artículo ${n} superado.`)+(ex.ya?' Ya tenías los puntos de hoy en este nivel.':` ${{0:'A la primera',1:'Al segundo intento'}[D.i[l]||0]||'Al tercer intento o más'}: ${plur(ex.gana)}.`)+` Llevas ${suma(D)} hoy en este artículo.`:`${malos===1&&ps.length===1?'Mira la corrección y repítelo':malos===1?'Solo tienes que repetir el apartado que ha fallado':`Solo tienes que repetir los ${malos} apartados que han fallado`}. En rojo, la palabra correcta junto a lo que escribiste.${falta?' Donde usaste pista también toca repetir.':''}${ex.ya?'':` Si lo superas ahora, ${plur(PTS(l,D.i[l]))}.`}`}</p>
+  <div class="fila">${pasa?(l<5?`<button class="${l<4?'pri':''}" id="r-nivel">${l<4?'Siguiente nivel: '+NIV[l+1].toLowerCase():'Extra: escribirlo entero'}</button>`:''):`<button class="pri" id="r-rep">Repetir ${malos===1&&ps.length>1?'el apartado':malos>1?`los ${malos} apartados`:''}</button><button id="r-leer">Volver a leer</button>`}
+  ${sig?`<button class="${pasa&&l>3?'pri':''}" id="r-sig">Ir al artículo ${sig}</button>`:pasa&&nu?`<button class="${l>3?'pri':''}" id="r-nuevo">Abrir el artículo ${nu}</button>`:''}</div></div></section>
+  ${P.map((p,i)=>numera(p,pinta1(p,ps[i]),ps[i].ok&&(!ps[i].h||ps[i].h.length)&&l!==1?'<span class="bien">Superado</span>':'')).join('')}`;
+  const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
+  on('#r-nivel',()=>ir(n,l+1));on('#r-leer',()=>ir(n,0));on('#r-sig',()=>ir(sig));on('#r-nuevo',()=>ir(nu));
+  on('#r-rep',()=>{ex.fase='escribe';ps.forEach((q,i)=>{if(!q.ok){q.pista=false;q.r=null;q.h=l===5?null:huecos(n,l,i);q.v=l===5?'':{}}});apunta();pinta();scrollTo(0,0)});
+  (pasa?$('.res .pri'):$('#r-rep'))?.focus({preventScroll:true});
+}
+function enruta(){const n=ruta();if(n){if(ex?.n!==n){ir(n);ex.auto=!listo}}else{ex=null;lista()}}
+addEventListener('popstate',enruta);addEventListener('hashchange',enruta);
+let dia=hoy();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dia!==hoy()){dia=hoy();if(!ex)lista()}});
+enruta();
+}
+</script></body></html>
